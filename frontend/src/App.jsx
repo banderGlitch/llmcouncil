@@ -53,6 +53,35 @@ function App() {
     }
   };
 
+  const handleDeleteConversation = async (id) => {
+    try {
+      await api.deleteConversation(id);
+      setConversations((prev) => prev.filter((c) => c.id !== id));
+      if (currentConversationId === id) {
+        setCurrentConversationId(null);
+        setCurrentConversation(null);
+      }
+    } catch (error) {
+      console.error('Failed to delete conversation:', error);
+    }
+  };
+
+  const handleRenameConversation = async (id, currentTitle) => {
+    const newTitle = window.prompt('Enter conversation title:', currentTitle || 'New Conversation');
+    if (!newTitle || !newTitle.trim()) return;
+    try {
+      await api.updateConversationTitle(id, newTitle.trim());
+      setConversations((prev) =>
+        prev.map((c) => (c.id === id ? { ...c, title: newTitle.trim() } : c))
+      );
+      if (currentConversationId === id && currentConversation) {
+        setCurrentConversation({ ...currentConversation, title: newTitle.trim() });
+      }
+    } catch (error) {
+      console.error('Failed to rename conversation:', error);
+    }
+  };
+
   const handleSelectConversation = (id) => {
     setCurrentConversationId(id);
   };
@@ -188,6 +217,8 @@ function App() {
         currentConversationId={currentConversationId}
         onSelectConversation={handleSelectConversation}
         onNewConversation={handleNewConversation}
+        onDeleteConversation={handleDeleteConversation}
+        onRenameConversation={handleRenameConversation}
       />
       <ChatInterface
         conversation={currentConversation}

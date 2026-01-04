@@ -50,6 +50,11 @@ class Conversation(BaseModel):
     messages: List[Dict[str, Any]]
 
 
+class UpdateTitleRequest(BaseModel):
+    """Request to update conversation title."""
+    title: str
+
+
 @app.get("/")
 async def root():
     """Health check endpoint."""
@@ -60,6 +65,16 @@ async def root():
 async def list_conversations():
     """List all conversations (metadata only)."""
     return storage.list_conversations()
+
+
+@app.delete("/api/conversations/{conversation_id}")
+async def delete_conversation(conversation_id: str):
+    """Delete a conversation."""
+    try:
+        storage.delete_conversation(conversation_id)
+        return {"status": "deleted"}
+    except ValueError:
+        raise HTTPException(status_code=404, detail="Conversation not found")
 
 
 @app.post("/api/conversations", response_model=Conversation)
@@ -77,6 +92,16 @@ async def get_conversation(conversation_id: str):
     if conversation is None:
         raise HTTPException(status_code=404, detail="Conversation not found")
     return conversation
+
+
+@app.patch("/api/conversations/{conversation_id}/title")
+async def update_conversation_title(conversation_id: str, request: UpdateTitleRequest):
+    """Update the title of a conversation."""
+    try:
+        storage.update_conversation_title(conversation_id, request.title)
+        return {"status": "updated", "title": request.title}
+    except ValueError:
+        raise HTTPException(status_code=404, detail="Conversation not found")
 
 
 @app.post("/api/conversations/{conversation_id}/message")

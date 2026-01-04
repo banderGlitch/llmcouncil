@@ -6,6 +6,8 @@ export default function Sidebar({
   currentConversationId,
   onSelectConversation,
   onNewConversation,
+  onDeleteConversation,
+  onRenameConversation,
 }) {
   return (
     <div className="sidebar">
@@ -23,16 +25,40 @@ export default function Sidebar({
           conversations.map((conv) => (
             <div
               key={conv.id}
-              className={`conversation-item ${
-                conv.id === currentConversationId ? 'active' : ''
-              }`}
-              onClick={() => onSelectConversation(conv.id)}
+              className={`conversation-item ${conv.id === currentConversationId ? 'active' : ''}`}
             >
-              <div className="conversation-title">
-                {conv.title || 'New Conversation'}
+              <div
+                className="conversation-main"
+                onClick={() => onSelectConversation(conv.id)}
+              >
+                <div className="conversation-title">
+                  {conv.title || 'New Conversation'}
+                </div>
+                <div className="conversation-meta">
+                  {conv.message_count} messages
+                </div>
               </div>
-              <div className="conversation-meta">
-                {conv.message_count} messages
+              <div className="conversation-actions">
+                <button
+                  className="icon-button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onRenameConversation(conv.id, conv.title || 'New Conversation');
+                  }}
+                  title="Rename conversation"
+                >
+                  ✎
+                </button>
+                <button
+                  className="icon-button delete"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDeleteConversation(conv.id);
+                  }}
+                  title="Delete conversation"
+                >
+                  ×
+                </button>
               </div>
             </div>
           ))

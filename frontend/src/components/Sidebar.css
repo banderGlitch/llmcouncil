@@ -55,6 +55,9 @@
   border-radius: 6px;
   cursor: pointer;
   transition: background 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .conversation-item:hover {
@@ -75,4 +78,35 @@
 .conversation-meta {
   color: #999;
   font-size: 12px;
+}
+
+.conversation-main {
+  flex: 1;
+}
+
+.conversation-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.icon-button {
+  border: none;
+  background: transparent;
+  color: #666;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 4px;
+  line-height: 1;
+}
+
+.icon-button:hover {
+  color: #000;
+}
+
+.icon-button.delete {
+  color: #888;
+}
+
+.icon-button.delete:hover {
+  color: #c00;
 }
